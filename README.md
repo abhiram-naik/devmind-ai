@@ -7,7 +7,7 @@ its output, test results before and after, and a diff of the changes.
 
 ![CI](https://github.com/abhiram-naik/devmind-ai/actions/workflows/ci.yml/badge.svg)
 
-**Live demo:** _link coming soon_
+**Live demo:** https://devmind-ai-7p75.onrender.com (free hosting: the first visit after a quiet period takes about a minute to wake up)
 
 ![DevMind AI landing page](docs/hero.png)
 
