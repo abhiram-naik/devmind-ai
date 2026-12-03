@@ -1,0 +1,44 @@
+{
+  "title": "Text stats: punctuation and case bugs",
+  "description": "Word counting treats 'Hello,' and 'hello' as different words, and ties come out in random order.",
+  "task": "Users report that word statistics are wrong: punctuation and capital letters are counted as different words, and ties in top_words are not in a stable order. Fix the library so all tests pass.",
+  "demo": {
+    "plan": [
+      "Run the tests to see which behaviours are wrong",
+      "Read textstats.py",
+      "Make words() lowercase text and strip punctuation, keeping apostrophes",
+      "Sort top_words() by count, then alphabetically",
+      "Re-run the tests"
+    ],
+    "investigate": [
+      {
+        "say": "All the failures go through words(), so I'll read the module.",
+        "tool": "read_file",
+        "input": {
+          "path": "textstats.py"
+        }
+      }
+    ],
+    "edits": [
+      {
+        "say": "words() only splits on whitespace. I'll use a regex that lowercases and keeps letters, digits and apostrophes.",
+        "path": "textstats.py",
+        "old_str": "from collections import Counter\n",
+        "new_str": "import re\nfrom collections import Counter\n\n_WORD = re.compile(r\"[a-z0-9']+\")\n"
+      },
+      {
+        "say": "Applying the regex in words().",
+        "path": "textstats.py",
+        "old_str": "    return text.split()",
+        "new_str": "    return _WORD.findall(text.lower())"
+      },
+      {
+        "say": "Counter.most_common() keeps insertion order for ties, so the result depends on the input. Sorting by (-count, word) makes it deterministic.",
+        "path": "textstats.py",
+        "old_str": "    return Counter(words(text)).most_common(n)",
+        "new_str": "    counts = Counter(words(text))\n    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]"
+      }
+    ],
+    "summary": "Root cause: words() split on whitespace only, so case and punctuation produced different 'words', and top_words() relied on Counter's insertion order for ties. words() now lowercases and extracts [a-z0-9'] tokens; top_words() sorts by count then alphabetically."
+  }
+}

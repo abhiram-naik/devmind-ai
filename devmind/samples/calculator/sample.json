@@ -1,0 +1,45 @@
+{
+  "title": "Calculator: two hidden bugs",
+  "description": "A helper module with failing tests: an empty-list crash and a wrong percentage formula.",
+  "task": "The test suite for this repository is failing. Find the root causes and fix the code so every test passes. Do not change the tests.",
+  "demo": {
+    "plan": [
+      "Look at the repository layout",
+      "Run the tests to reproduce the failures",
+      "Read calc.py to find the root causes",
+      "Fix average() for empty input and the percent_change() formula",
+      "Re-run the tests to verify"
+    ],
+    "investigate": [
+      {
+        "say": "Both failures point at calc.py, so I'll read it.",
+        "tool": "read_file",
+        "input": {
+          "path": "calc.py"
+        }
+      },
+      {
+        "say": "Let me check where percent_change is used so the fix doesn't break callers.",
+        "tool": "search_code",
+        "input": {
+          "pattern": "percent_change"
+        }
+      }
+    ],
+    "edits": [
+      {
+        "say": "average() divides by len(values) without a guard, so an empty list raises ZeroDivisionError instead of a clear ValueError. Adding a guard.",
+        "path": "calc.py",
+        "old_str": "def average(values: list[float]) -> float:\n    return sum(values) / len(values)",
+        "new_str": "def average(values: list[float]) -> float:\n    if not values:\n        raise ValueError(\"cannot take the average of an empty list\")\n    return sum(values) / len(values)"
+      },
+      {
+        "say": "percent_change() divides by the new value; percentage change is relative to the old value. Fixing the denominator.",
+        "path": "calc.py",
+        "old_str": "    return (new - old) / new * 100",
+        "new_str": "    return (new - old) / old * 100"
+      }
+    ],
+    "summary": "Root causes: average() had no empty-input guard (ZeroDivisionError instead of ValueError), and percent_change() divided by the new value instead of the old one. Fixed both in calc.py; tests were not modified."
+  }
+}

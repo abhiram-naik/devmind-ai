@@ -1,0 +1,38 @@
+{
+  "title": "Inventory: implement a feature from tests",
+  "description": "Test-driven feature request: add remove_stock() with validation and an out-of-stock error.",
+  "task": "Implement Inventory.remove_stock(sku, qty). It should return the remaining quantity, raise ValueError for a non-positive qty, and raise OutOfStockError (leaving stock unchanged) when there isn't enough. The tests already describe the behaviour.",
+  "demo": {
+    "plan": [
+      "Run the tests to see what the new feature must do",
+      "Read inventory.py to follow its existing style",
+      "Add remove_stock() with validation",
+      "Re-run the tests"
+    ],
+    "investigate": [
+      {
+        "say": "The failing tests define the contract. I'll read them closely.",
+        "tool": "read_file",
+        "input": {
+          "path": "tests/test_inventory.py"
+        }
+      },
+      {
+        "say": "Now the class itself, to match its style.",
+        "tool": "read_file",
+        "input": {
+          "path": "inventory.py"
+        }
+      }
+    ],
+    "edits": [
+      {
+        "say": "Adding remove_stock(), validating qty the same way add_stock() does and checking availability before changing anything.",
+        "path": "inventory.py",
+        "old_str": "    def quantity(self, sku: str) -> int:\n        return self._stock.get(sku, 0)\n",
+        "new_str": "    def remove_stock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        available = self._stock.get(sku, 0)\n        if qty > available:\n            raise OutOfStockError(f\"only {available} of {sku!r} in stock, {qty} requested\")\n        self._stock[sku] = available - qty\n        return self._stock[sku]\n\n    def quantity(self, sku: str) -> int:\n        return self._stock.get(sku, 0)\n"
+      }
+    ],
+    "summary": "Implemented Inventory.remove_stock(): validates qty > 0, raises OutOfStockError without touching stock when there isn't enough, otherwise decrements and returns the remaining quantity."
+  }
+}

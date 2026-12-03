@@ -1,0 +1,18 @@
+[project]
+name = "devmind-ai"
+version = "1.0.0"
+description = "Autonomous software-engineering agent: plans, edits code and runs tests in a sandbox"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["devmind/samples", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI File()/Form() defaults are the documented idiom
