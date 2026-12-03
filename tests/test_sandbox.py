@@ -39,3 +39,10 @@ def test_memory_limit(tmp_path):
     body = "def test_big():\n    b = bytearray(2_000 * 1024 * 1024)\n    assert b\n"
     res = run_tests(_repo(tmp_path, body), timeout_s=30, memory_mb=512)
     assert not res.ok
+
+
+def test_killed_by_limit_counts_as_timeout(tmp_path):
+    # On a busy CI machine the kernel's CPU limit can kill pytest before our wall-clock timeout fires.
+    body = "import os, signal\n\ndef test_die():\n    os.kill(os.getpid(), signal.SIGKILL)\n"
+    res = run_tests(_repo(tmp_path, body), timeout_s=30)
+    assert res.timed_out and not res.ok and res.exit_code == -9
