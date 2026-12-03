@@ -55,7 +55,8 @@ def _limits(cpu_s: int, mem_mb: int):  # pragma: no cover - runs in the child pr
         import resource
 
         os.setsid()
-        resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
+        # A little above the wall-clock timeout, so the timeout normally fires first.
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_s + 1, cpu_s + 2))
         mem = mem_mb * 1024 * 1024
         try:
             resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
@@ -111,6 +112,10 @@ def run_tests(repo: Path, timeout_s: int = 20, memory_mb: int = 512) -> TestResu
         except (ProcessLookupError, PermissionError, AttributeError):
             proc.kill()
         out, _ = proc.communicate()
+    # The kernel's CPU limit (SIGXCPU/SIGKILL) can beat the wall-clock timeout on a busy machine;
+    # either way the tests ran too long.
+    if proc.returncode in (-signal.SIGKILL, -getattr(signal, "SIGXCPU", 24)):
+        timed_out = True
     duration = time.monotonic() - start
 
     out = out or ""
