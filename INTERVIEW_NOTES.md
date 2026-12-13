@@ -102,7 +102,7 @@ instead of an in-process thread pool; Postgres for runs.
 ## Numbers to remember
 
 - 8 tools, 3 sample repos, 25-step default limit, 20 s test timeout, 512 MB memory cap.
-- 36 backend tests + 3 frontend tests.
+- 37 backend tests + 3 frontend tests.
 - Demo run on the calculator sample: 9 agent steps, about 4 seconds, 3 failing tests to 7 passing.
 
 ## Questions to expect
