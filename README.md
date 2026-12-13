@@ -35,7 +35,7 @@ its output, test results before and after, and a diff of the changes.
   mode), before/after test panel, GitHub-style diff viewer.
 - **Guard rails**: step limit, concurrent-run limit, optional access code so a public deployment can't spend
   your API credits, uploads off by default.
-- **Tested**: 36 backend tests (workspace safety, sandbox limits, the agent loop with a fake Claude client,
+- **Tested**: 37 backend tests (workspace safety, sandbox limits, the agent loop with a fake Claude client,
   demo runs on every sample, API) + frontend unit tests, CI on Python 3.11 to 3.13, a type-checked UI build,
   and a Docker smoke test that runs a full agent task inside the container.
 
@@ -106,7 +106,7 @@ uvicorn devmind.main:app
 ## Tests
 
 ```bash
-pytest                    # backend (36 tests)
+pytest                    # backend (37 tests)
 ruff check .              # lint
 cd frontend && npm test   # diff parser unit tests
 npm run build             # type check + production build
